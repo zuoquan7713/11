@@ -1,233 +1,310 @@
-
 <!DOCTYPE html>
 <html lang="zh">
 <head>
-  <meta charset="UTF-8">
-  <title>股票知识与客户沟通试卷</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TRX 能量對換 Telegram Bot</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
-    .container { max-width: 800px; margin: auto; background: #fff; padding: 20px 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-    h1 { text-align: center; color: #333; }
-    .question { display: none; margin-bottom: 20px; }
-    .question.active { display: block; }
-    .question p { font-weight: bold; }
-    label { display: block; margin-left: 20px; margin-top: 5px; }
-    .buttons { margin-top: 20px; text-align: center; }
-    button { padding: 10px 20px; margin: 0 5px; background: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
-    button:hover { background: #0056b3; }
-    #progress { text-align: center; margin-top: 10px; color: #666; }
-    #result { text-align: center; font-size: 18px; margin-top: 30px; color: green; }
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #111827 55%, #0b1120 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 64px 24px 48px;
+      text-align: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 4vw, 3.6rem);
+      margin: 18px 0 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .button {
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a;
+    }
+
+    .button.secondary {
+      border-color: rgba(148, 163, 184, 0.4);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.2);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .card {
+      background: rgba(31, 41, 55, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.45);
+    }
+
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .section-title {
+      margin: 56px 0 20px;
+      font-size: 1.6rem;
+    }
+
+    .flow {
+      display: grid;
+      gap: 12px;
+      counter-reset: step;
+    }
+
+    .flow li {
+      list-style: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      position: relative;
+      padding-left: 48px;
+    }
+
+    .flow li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .command {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--accent-2);
+      margin: 8px 0;
+      display: inline-block;
+    }
+
+    .alert {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding-top: 48px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>股票知识与客户沟通试卷</h1>
-    <form id="quizForm">
+  <header>
+    <span class="badge">⚡ TRX 能量對換 Telegram Bot</span>
+    <h1>快速、安全、透明的 TRX 能量對換機器人</h1>
+    <p class="subtitle">
+      提供即時能量兌換、訂單追蹤與多重安全驗證，支援 Telegram 一鍵操作，
+      讓你在 Tron 生態中更省手續費、更快完成操作。
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="#get-started">立即啟用 Bot</a>
+      <a class="button secondary" href="#features">查看功能</a>
+    </div>
+  </header>
 
-    <div class="question" id="q1">
-      <p>1. 股市设立的目的是什么？</p>
-      <label><input type="radio" name="q1" value="A"> A. 让民间的资金进入到优质企业中</label><label><input type="radio" name="q1" value="B"> B. 仅供专业投资者进行交易</label><label><input type="radio" name="q1" value="C"> C. 提高国家税收</label><label><input type="radio" name="q1" value="D"> D. 方便企业进行融资</label>
-    </div>
-    
-    <div class="question" id="q2">
-      <p>2. 股票的本质是什么？</p>
-      <label><input type="radio" name="q2" value="A"> A. 公司发行的债券</label><label><input type="radio" name="q2" value="B"> B. 公司百分之百的股权</label><label><input type="radio" name="q2" value="C"> C. 一种货币替代品</label><label><input type="radio" name="q2" value="D"> D. 期货合约</label>
-    </div>
-    
-    <div class="question" id="q3">
-      <p>3. 股市中的“1手”等于多少股？</p>
-      <label><input type="radio" name="q3" value="A"> A. 1股</label><label><input type="radio" name="q3" value="B"> B. 10股</label><label><input type="radio" name="q3" value="C"> C. 100股</label><label><input type="radio" name="q3" value="D"> D. 1000股</label>
-    </div>
-    
-    <div class="question" id="q4">
-      <p>4. 股票投资的收益通常由哪两部分构成？</p>
-      <label><input type="radio" name="q4" value="A"> A. 收入收益和杠杆收益</label><label><input type="radio" name="q4" value="B"> B. 资本利得和分红</label><label><input type="radio" name="q4" value="C"> C. 收入收益和资本利得</label><label><input type="radio" name="q4" value="D"> D. 股息和期权收益</label>
-    </div>
-    
-    <div class="question" id="q5">
-      <p>5. 日股的开盘时间（北京时间）是？</p>
-      <label><input type="radio" name="q5" value="A"> A. 8:00至10:30和11:30至14:00</label><label><input type="radio" name="q5" value="B"> B. 9:00至11:30和12:30至15:00</label><label><input type="radio" name="q5" value="C"> C. 10:00至12:30和13:30至16:00</label><label><input type="radio" name="q5" value="D"> D. 9:00至15:00</label>
-    </div>
-    
-    <div class="question" id="q6">
-      <p>6. “限价委托”是指？</p>
-      <label><input type="radio" name="q6" value="A"> A. 不限定具体价格，要求无论价格高低都要买卖</label><label><input type="radio" name="q6" value="B"> B. 必须按限定价格或更有利价格买卖股票</label><label><input type="radio" name="q6" value="C"> C. 只能在开盘时进行委托</label><label><input type="radio" name="q6" value="D"> D. 只能在收盘时进行委托</label>
-    </div>
-    
-    <div class="question" id="q7">
-      <p>7. 股票交易资金的结算周期是？</p>
-      <label><input type="radio" name="q7" value="A"> A. 1个工作日</label><label><input type="radio" name="q7" value="B"> B. 2个工作日</label><label><input type="radio" name="q7" value="C"> C. 3个工作日</label><label><input type="radio" name="q7" value="D"> D. 5个工作日</label>
-    </div>
-    
-    <div class="question" id="q8">
-      <p>8. K线图中，通常绿色代表什么？</p>
-      <label><input type="radio" name="q8" value="A"> A. 股价上涨</label><label><input type="radio" name="q8" value="B"> B. 股价下跌</label><label><input type="radio" name="q8" value="C"> C. 成交量放大</label><label><input type="radio" name="q8" value="D"> D. 股价平稳</label>
-    </div>
-    
-    <div class="question" id="q9">
-      <p>9. 移动平均线（MA）简单解释为？</p>
-      <label><input type="radio" name="q9" value="A"> A. 一段区间内的最高成交价格</label><label><input type="radio" name="q9" value="B"> B. 一段区间内的最低成交价格</label><label><input type="radio" name="q9" value="C"> C. 一段区间内的平均成交价格</label><label><input type="radio" name="q9" value="D"> D. 一段区间内的总成交量</label>
-    </div>
-    
-    <div class="question" id="q10">
-      <p>10. 股票分析通常分为哪几个面？</p>
-      <label><input type="radio" name="q10" value="A"> A. 技术面、政策面、基本面、消息面</label><label><input type="radio" name="q10" value="B"> B. 宏观面、微观面、国际面、国内面</label><label><input type="radio" name="q10" value="C"> C. 财务面、管理面、市场面、竞争面</label><label><input type="radio" name="q10" value="D"> D. 历史面、未来面、现在面、预测面</label>
-    </div>
-    
-    <div class="question" id="q11">
-      <p>11. “多头”指的是？</p>
-      <label><input type="radio" name="q11" value="A"> A. 股票成交中的卖方</label><label><input type="radio" name="q11" value="B"> B. 股票成交中的买方</label><label><input type="radio" name="q11" value="C"> C. 股票价格下跌</label><label><input type="radio" name="q11" value="D"> D. 股票价格上涨</label>
-    </div>
-    
-    <div class="question" id="q12">
-      <p>12. “利空”是指？</p>
-      <label><input type="radio" name="q12" value="A"> A. 刺激股价上涨的信息</label><label><input type="radio" name="q12" value="B"> B. 促使股价下跌的信息</label><label><input type="radio" name="q12" value="C"> C. 市场资金充足</label><label><input type="radio" name="q12" value="D"> D. 公司业绩好转</label>
-    </div>
-    
-    <div class="question" id="q13">
-      <p>13. “斩仓（割肉）”是指？</p>
-      <label><input type="radio" name="q13" value="A"> A. 投资者开始买入看涨的股票</label><label><input type="radio" name="q13" value="B"> B. 投资者在股票市场上卖股票的行为</label><label><input type="radio" name="q13" value="C"> C. 股价下跌，投资者为避免损失扩大而低价卖出股票的行为</label><label><input type="radio" name="q13" value="D"> D. 预期股价上涨而买入股票，结果股价却下跌</label>
-    </div>
-    
-    <div class="question" id="q14">
-      <p>14. “洗盘”是主力操纵股市的一种手段，其目的是？</p>
-      <label><input type="radio" name="q14" value="A"> A. 吸引更多散户买入</label><label><input type="radio" name="q14" value="B"> B. 迫使低价买进者卖股票，减轻拉长压力</label><label><input type="radio" name="q14" value="C"> C. 快速拉高股价出货</label><label><input type="radio" name="q14" value="D"> D. 制造市场恐慌</label>
-    </div>
-    
-    <div class="question" id="q15">
-      <p>15. “市盈率PE”的计算公式是？</p>
-      <label><input type="radio" name="q15" value="A"> A. 市盈率 = 每股税后利润 / 当前每股市场价格</label><label><input type="radio" name="q15" value="B"> B. 市盈率 = 当前每股市场价格 / 每股税后利润</label><label><input type="radio" name="q15" value="C"> C. 市盈率 = 总市值 / 总利润</label><label><input type="radio" name="q15" value="D"> D. 市盈率 = 股价 / 净资产</label>
-    </div>
-    
-    <div class="question" id="q16">
-      <p>16. 当客户主动添加LINE并发送股票代码，助理应如何回复？</p>
-      <label><input type="radio" name="q16" value="A"> A. 立即进行股票分析并发送结果</label><label><input type="radio" name="q16" value="B"> B. 询问客户的投资经验</label><label><input type="radio" name="q16" value="C"> C. 要求客户提供股票代码、购买价格、购买数量</label><label><input type="radio" name="q16" value="D"> D. 直接邀请客户加入学习小组</label>
-    </div>
-    
-    <div class="question" id="q17">
-      <p>17. 当客户回复“初学者”时，助理的恰当回复是？</p>
-      <label><input type="radio" name="q17" value="A"> A. 建议客户不要盲目投资，先学习</label><label><input type="radio" name="q17" value="B"> B. 询问客户是独自操作还是参考他人建议</label><label><input type="radio" name="q17" value="C"> C. 立即推荐优质股票</label><label><input type="radio" name="q17" value="D"> D. 告知客户投资风险很大</label>
-    </div>
-    
-    <div class="question" id="q18">
-      <p>18. 当客户表示“独立操作”股票时，助理可以如何引导？</p>
-      <label><input type="radio" name="q18" value="A"> A. 建议客户多参考他人建议</label><label><input type="radio" name="q18" value="B"> B. 邀请客户加入优良股票情报共享LINE小组，并说明免费服务和礼品</label><label><input type="radio" name="q18" value="C"> C. 询问客户的投资收益情况</label><label><input type="radio" name="q18" value="D"> D. 告知客户独立操作风险高</label>
-    </div>
-    
-    <div class="question" id="q19">
-      <p>19. 当客户长时间未回复消息时，助理可以采取的策略是？</p>
-      <label><input type="radio" name="q19" value="A"> A. 立即删除客户</label><label><input type="radio" name="q19" value="B"> B. 再次发送邀请加入学习小组的消息，并提醒有礼品和优质股票推荐</label><label><input type="radio" name="q19" value="C"> C. 询问客户是否对投资不感兴趣</label><label><input type="radio" name="q19" value="D"> D. 停止联系，等待客户主动回复</label>
-    </div>
-    
-    <div class="question" id="q20">
-      <p>20. 老师在初次与客户沟通时，通常会询问客户哪些信息？</p>
-      <label><input type="radio" name="q20" value="A"> A. 客户的家庭住址和收入</label><label><input type="radio" name="q20" value="B"> B. 客户的投资目标和预期年化收益率</label><label><input type="radio" name="q20" value="C"> C. 客户的银行账户信息</label><label><input type="radio" name="q20" value="D"> D. 客户的个人兴趣爱好</label>
-    </div>
-    
-    <div class="question" id="q21">
-      <p>21. 当客户表示想了解“优质股票”信息时，助理应如何处理？</p>
-      <label><input type="radio" name="q21" value="A"> A. 立即推荐一支暴涨股</label><label><input type="radio" name="q21" value="B"> B. 告知客户本次分享的优质股已上涨，建议等待新的优质股</label><label><input type="radio" name="q21" value="C"> C. 询问客户的投资经验</label><label><input type="radio" name="q21" value="D"> D. 邀请客户加入付费群组</label>
-    </div>
-    
-    <div class="question" id="q22">
-      <p>22. 当客户表示想了解“个别股票”分析时，助理应如何处理？</p>
-      <label><input type="radio" name="q22" value="A"> A. 立即提供分析结果</label><label><input type="radio" name="q22" value="B"> B. 询问客户持有哪些股票，并告知老师的数据分析团队将进行技术分析</label><label><input type="radio" name="q22" value="C"> C. 建议客户自行分析</label><label><input type="radio" name="q22" value="D"> D. 推荐客户购买其他股票</label>
-    </div>
-    
-    <div class="question" id="q23">
-      <p>23. 在邀请客户加入股票学习小组时，话术中通常会强调哪些点？</p>
-      <label><input type="radio" name="q23" value="A"> A. 收费标准和会员等级</label><label><input type="radio" name="q23" value="B"> B. 每日市场报告、买卖策略课程、优质股票推荐、专家观点</label><label><input type="radio" name="q23" value="C"> C. 仅限专业投资者加入</label><label><input type="radio" name="q23" value="D"> D. 投资风险自负</label>
-    </div>
-    
-    <div class="question" id="q24">
-      <p>24. 当客户退群后，助理进行回访时，恰当的沟通方式是？</p>
-      <label><input type="radio" name="q24" value="A"> A. 直接质问客户退群原因</label><label><input type="radio" name="q24" value="B"> B. 询问客户是否有疑虑或顾虑，并说明群组可设置免打扰，内容有帮助</label><label><input type="radio" name="q24" value="C"> C. 立即再次邀请客户入群</label><label><input type="radio" name="q24" value="D"> D. 告知客户已错过重要信息</label>
-    </div>
-    
-    <div class="question" id="q25">
-      <p>25. 当客户长时间未回复，助理再次联系时，可以强调哪些内容？</p>
-      <label><input type="radio" name="q25" value="A"> A. 学习群每天分享最新市场新闻和绩优股，提高基础知识</label><label><input type="radio" name="q25" value="B"> B. 投资需要主动接触有利信息才能成长</label><label><input type="radio" name="q25" value="C"> C. 学习群名额有限，请尽快加入</label><label><input type="radio" name="q25" value="D"> D. 以上都是</label>
-    </div>
-    
-    <div class="question" id="q26">
-      <p>26. “除息除权”是指上市公司向股东发放现金分红或配股分红后，再购买该股票的股东将不再享有该项权利。</p>
-      <label><input type="radio" name="q26" value="对"> 对</label><label><input type="radio" name="q26" value="错"> 错</label>
-    </div>
-    
-    <div class="question" id="q27">
-      <p>27. “踏空”是指投资者因看淡后市，卖股票后，该股价却一路上扬，或未能及时买入，因而未能赚得利润。</p>
-      <label><input type="radio" name="q27" value="对"> 对</label><label><input type="radio" name="q27" value="错"> 错</label>
-    </div>
-    
-    <div class="question" id="q28">
-      <p>28. “空头陷阱”通常出现在指数或股价从高位区跌至新低点区，造成向下突破假象，使恐慌性抛盘涌出后迅速回升。</p>
-      <label><input type="radio" name="q28" value="对"> 对</label><label><input type="radio" name="q28" value="错"> 错</label>
-    </div>
-    
-    <div class="question" id="q29">
-      <p>29. “认股”是指新股发行，需要去买股认购的行为。</p>
-      <label><input type="radio" name="q29" value="对"> 对</label><label><input type="radio" name="q29" value="错"> 错</label>
-    </div>
-    
-    <div class="question" id="q30">
-      <p>30. 在与客户沟通时，为了提高效率，可以直接向客户索要银行账户信息。</p>
-      <label><input type="radio" name="q30" value="对"> 对</label><label><input type="radio" name="q30" value="错"> 错</label>
-    </div>
-    
-      <div class="buttons">
-        <button type="button" onclick="prevQuestion()">上一题</button>
-        <button type="button" onclick="nextQuestion()">下一题</button>
-        <button type="button" onclick="submitQuiz()">提交试卷</button>
+  <main>
+    <section id="features">
+      <h2 class="section-title">核心功能</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>即時能量對換</h3>
+          <p>根據當前網路行情自動計算兌換比率，縮短等待時間並提供透明報價。</p>
+        </div>
+        <div class="card">
+          <h3>自動化訂單追蹤</h3>
+          <p>在 Telegram 中即時查看訂單狀態、剩餘能量與完成提醒。</p>
+        </div>
+        <div class="card">
+          <h3>多重安全驗證</h3>
+          <p>支援白名單、動態驗證碼與風險控管，保護資金安全。</p>
+        </div>
+        <div class="card">
+          <h3>自訂兌換策略</h3>
+          <p>可設定固定額度、分批兌換與告警通知，符合不同用戶需求。</p>
+        </div>
       </div>
-      <div id="progress"></div>
-      <div id="result"></div>
-    </form>
-  </div>
-  <script>
-    let current = 1;
-    const total = 30;
+    </section>
 
-    function showQuestion(n) {
-      document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
-      const question = document.getElementById('q' + n);
-      if (question) question.classList.add('active');
-      document.getElementById('progress').innerText = `第 ${n} / ${total} 题`;
-    }
+    <section id="get-started">
+      <h2 class="section-title">使用流程</h2>
+      <ol class="flow">
+        <li>在 Telegram 搜尋 <strong>@TRX_EnergySwapBot</strong> 並啟動。</li>
+        <li>綁定你的 Tron 錢包地址與白名單。</li>
+        <li>輸入兌換需求並確認報價。</li>
+        <li>完成支付後，Bot 自動為你下發能量。</li>
+      </ol>
+    </section>
 
-    function nextQuestion() {
-      if (current < total) {
-        current++;
-        showQuestion(current);
-      }
-    }
+    <section>
+      <h2 class="section-title">常用指令</h2>
+      <div class="grid two">
+        <div class="card">
+          <p><span class="command">/start</span> 啟動並查看歡迎資訊</p>
+          <p><span class="command">/bind</span> 綁定錢包地址</p>
+          <p><span class="command">/quote</span> 查詢最新能量兌換比率</p>
+        </div>
+        <div class="card">
+          <p><span class="command">/swap</span> 提交能量對換訂單</p>
+          <p><span class="command">/status</span> 查詢訂單狀態</p>
+          <p><span class="command">/support</span> 聯絡客服與風控協助</p>
+        </div>
+      </div>
+    </section>
 
-    function prevQuestion() {
-      if (current > 1) {
-        current--;
-        showQuestion(current);
-      }
-    }
+    <section>
+      <h2 class="section-title">方案與費率</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>標準方案</h3>
+          <p>適合日常使用，支援即時兌換與基礎提醒。</p>
+          <p><strong>手續費：</strong>1.2% 起</p>
+        </div>
+        <div class="card">
+          <h3>進階方案</h3>
+          <p>提供批次兌換、API 轉接與專屬風控。</p>
+          <p><strong>手續費：</strong>0.8% 起</p>
+        </div>
+      </div>
+    </section>
 
-    function submitQuiz() {
-      const answers = {
-        q1: "A", q2: "B", q3: "C", q4: "B", q5: "B", q6: "B", q7: "B", q8: "B", q9: "C", q10: "A",
-        q11: "B", q12: "B", q13: "C", q14: "B", q15: "B",
-        q16: "C", q17: "B", q18: "B", q19: "B", q20: "B",
-        q21: "B", q22: "B", q23: "B", q24: "B", q25: "D",
-        q26: "对", q27: "对", q28: "对", q29: "对", q30: "错"
-      };
-      let score = 0;
-      for (let q in answers) {
-        const selected = document.querySelector(`input[name="${q}"]:checked`);
-        if (selected && selected.value === answers[q]) {
-          score++;
-        }
-      }
-      document.getElementById("result").innerText =
-        `您答对了 ${score} / ${total} 题，正确率 ${(score / total * 100).toFixed(1)}%。`;
-    }
+    <section>
+      <h2 class="section-title">安全與提醒</h2>
+      <div class="alert">
+        請勿分享私鑰或助記詞。Bot 僅需要錢包地址與訂單資訊，
+        若遇到可疑訊息請立即使用 <strong>/support</strong> 聯絡客服。
+      </div>
+    </section>
 
-    showQuestion(current);
-  </script>
+    <section>
+      <h2 class="section-title">常見問題</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>多久會完成兌換？</h3>
+          <p>一般在 1~3 分鐘內完成，視 Tron 網路狀態而定。</p>
+        </div>
+        <div class="card">
+          <h3>支援哪些付款方式？</h3>
+          <p>支援 TRX 轉帳，更多方式可在 Bot 中查詢。</p>
+        </div>
+        <div class="card">
+          <h3>可以設定自動兌換嗎？</h3>
+          <p>進階方案可設定固定額度的自動兌換與提醒。</p>
+        </div>
+        <div class="card">
+          <h3>如何提高安全性？</h3>
+          <p>建議啟用白名單與通知提醒，避免非授權操作。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2024 TRX Energy Swap Bot · 服務展示頁
+  </footer>
 </body>
 </html>
